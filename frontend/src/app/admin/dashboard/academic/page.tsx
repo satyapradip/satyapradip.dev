@@ -44,24 +44,26 @@ export default function AcademicManagerPage() {
     credentialUrl: "",
   });
 
-  const fetchAcademic = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch("/api/admin/academic");
-      const data = await res.json();
-      if (data.success) {
+  const fetchAcademic = (signal?: AbortSignal) =>
+    fetch("/api/admin/academic", { signal })
+      .then((res) => res.json())
+      .then((data) => {
+        if (signal?.aborted) return;
+        if (!data.success) throw new Error("Academic records unavailable");
         setEducationList(data.education);
         setCertList(data.certifications);
-      }
-    } catch (e) {
-      console.error("Failed to load academic records", e);
-    } finally {
-      setLoading(false);
-    }
-  };
+      })
+      .catch(() => {
+        if (!signal?.aborted) setMessage({ type: "error", text: "Failed to load academic records." });
+      })
+      .finally(() => {
+        if (!signal?.aborted) setLoading(false);
+      });
 
   useEffect(() => {
-    fetchAcademic();
+    const request = new AbortController();
+    void fetchAcademic(request.signal);
+    return () => request.abort();
   }, []);
 
   const handleAddEdu = async (e: React.FormEvent) => {
@@ -87,8 +89,8 @@ export default function AcademicManagerPage() {
         setModalOpen(false);
         fetchAcademic();
       }
-    } catch (err: any) {
-      setMessage({ type: "error", text: err.message });
+    } catch (err) {
+      setMessage({ type: "error", text: err instanceof Error ? err.message : "Could not save changes." });
     } finally {
       setSaving(false);
     }
@@ -115,8 +117,8 @@ export default function AcademicManagerPage() {
         setModalOpen(false);
         fetchAcademic();
       }
-    } catch (err: any) {
-      setMessage({ type: "error", text: err.message });
+    } catch (err) {
+      setMessage({ type: "error", text: err instanceof Error ? err.message : "Could not save changes." });
     } finally {
       setSaving(false);
     }
@@ -131,7 +133,7 @@ export default function AcademicManagerPage() {
         setMessage({ type: "success", text: `${type} deleted.` });
         fetchAcademic();
       }
-    } catch (err) {
+    } catch {
       setMessage({ type: "error", text: "Failed to delete item." });
     }
   };
@@ -147,13 +149,13 @@ export default function AcademicManagerPage() {
           </div>
           <h1 className="text-2xl font-black uppercase text-[#18181B]">Academic & Certifications</h1>
           <p className="text-xs text-zinc-600 font-medium mt-1">
-            Manage degree records, academic distinctions (CGPA), and verified professional certifications.
+            Manage degree records, academic results, and verified professional certifications.
           </p>
         </div>
 
         <div className="flex items-center space-x-3">
           <button
-            onClick={fetchAcademic}
+            onClick={() => { setLoading(true); void fetchAcademic(); }}
             className="p-3 bg-[#FAF6EE] border-2 border-[#18181B] shadow-[2px_2px_0px_0px_#18181B] hover:bg-zinc-100"
           >
             <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
@@ -227,7 +229,7 @@ export default function AcademicManagerPage() {
                     </span>
                     {edu.cgpa && (
                       <span className="px-2 py-0.5 bg-amber-300 text-[#18181B] border border-[#18181B] text-[10px] font-mono font-black">
-                        CGPA: {edu.cgpa}
+                        {edu.cgpa}
                       </span>
                     )}
                   </div>
@@ -265,7 +267,7 @@ export default function AcademicManagerPage() {
                     Verified Credential
                   </span>
                   <h3 className="text-base font-black uppercase text-[#18181B]">{cert.title}</h3>
-                  <p className="text-xs font-bold text-zinc-600 mt-1">Issuer: {cert.issuer}</p>
+                  {cert.issuer && <p className="text-xs font-bold text-zinc-600 mt-1">Issuer: {cert.issuer}</p>}
                 </div>
 
                 <div className="pt-3 border-t-2 border-[#18181B] flex items-center justify-between">
@@ -335,13 +337,13 @@ export default function AcademicManagerPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-black uppercase mb-1">CGPA / Score</label>
+                    <label className="block text-xs font-black uppercase mb-1">Score (include SGPA or %)</label>
                     <input
                       type="text"
                       value={eduForm.cgpa}
                       onChange={(e) => setEduForm({ ...eduForm, cgpa: e.target.value })}
                       className="w-full bg-[#FAF6EE] border-2 border-[#18181B] p-2.5 text-xs font-bold"
-                      placeholder="9.29"
+                      placeholder="SGPA 9.58/10"
                     />
                   </div>
                   <div>

@@ -1,22 +1,20 @@
-import { PersonalDetails } from "@/types";
+import type { PersonalDetails } from "@/types";
 
 export const personalData: PersonalDetails = {
-  name: "SATYAPRADIP DAS",
-  role: "FULL STACK & AI ENGINEER",
+  name: "Satyapradip Das",
+  role: "Full-Stack Developer",
   tagline:
-    "Building scalable web applications, AI-powered products and backend systems focused on performance, security and user experience.",
-  bio: "I'm a Full Stack Developer and AI enthusiast who enjoys building production-ready web applications with clean architecture, secure APIs and modern user experiences.",
+    "I build web apps with React, Next.js and Node.js. I also work on local AI tools and voice interfaces.",
+  bio: "I study computer science at Brainware University and I graduate in 2027. I’m looking for a software or web development role, and I’m open to relocating.",
   currently: [
-    "Full Stack Intern @ The Corporate Pot",
-    "B.Tech CSE (AI & ML) @ Brainware University",
-    "Building production AI products with LLMs & Gemini API",
-    "Learning Advanced Backend Architecture & System Design",
+    "B.Tech in Computer Science and Engineering (AI & ML), graduating in 2027",
+    "Building SafarAI, DeskLoom and Panchayat",
   ],
   stats: {
-    experienceYears: "1+",
-    projectsCompleted: "15+",
-    technologiesCount: "30+",
-    cgpa: "9.59",
+    experienceYears: "Under 1",
+    projectsCompleted: "3 featured",
+    technologiesCount: "",
+    cgpa: "",
   },
   contact: {
     email: "satyapradip7602@gmail.com",
@@ -27,5 +25,4 @@ export const personalData: PersonalDetails = {
     resumeUrl: "/resume.pdf",
   },
 };
-
 export const personalInfo = personalData;

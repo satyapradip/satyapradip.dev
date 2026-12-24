@@ -1,70 +1,38 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { writeFile, readFile, mkdir } from "fs/promises";
-import path from "path";
 
 export async function POST(req: Request) {
-  try {
-    const body = await req.json();
-    const { name, email, message } = body;
-
-    if (!name?.trim() || !email?.trim() || !message?.trim()) {
-      return NextResponse.json(
-        { success: false, error: "Please fill out all required fields." },
-        { status: 400 }
-      );
-    }
-
-    let savedMessage = null;
-
-    // Try saving to database first
-    try {
-      savedMessage = await prisma.message.create({
-        data: {
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-        },
-      });
-    } catch (dbError) {
-      console.warn("MongoDB connection offline. Saving message to local backup file.");
-      
-      // Fallback local file storage if database is offline
-      const storageDir = path.join(process.cwd(), "public", "messages");
-      await mkdir(storageDir, { recursive: true });
-
-      const filePath = path.join(storageDir, "inbox.json");
-      let currentMessages = [];
-      try {
-        const fileData = await readFile(filePath, "utf-8");
-        currentMessages = JSON.parse(fileData);
-      } catch (e) {
-        currentMessages = [];
-      }
-
-      savedMessage = {
-        id: `local-${Date.now()}`,
-        name: name.trim(),
-        email: email.trim(),
-        message: message.trim(),
-        read: false,
-        createdAt: new Date().toISOString(),
-      };
-
-      currentMessages.unshift(savedMessage);
-      await writeFile(filePath, JSON.stringify(currentMessages, null, 2));
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: "Your message has been received! Satyapradip will get back to you shortly.",
-      data: savedMessage,
-    });
-  } catch (error: any) {
-    console.error("Contact API error:", error);
+  const body = await req.json().catch(() => null);
+  const field = (value: unknown) =>
+    typeof value === "string" ? value.trim() : "";
+  const name = field(body?.name),
+    email = field(body?.email),
+    message = field(body?.message);
+  if (
+    !name ||
+    name.length > 100 ||
+    !message ||
+    message.length > 3000 ||
+    email.length > 254 ||
+    !/^\S+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to process message." },
-      { status: 500 }
+      { success: false, error: "Check your name, email and message." },
+      { status: 400 },
+    );
+  }
+  try {
+    await prisma.message.create({ data: { name, email, message } });
+    return NextResponse.json({ success: true }, { status: 201 });
+  } catch {
+    // A serverless instance's public directory is neither private nor durable.
+    return NextResponse.json(
+      {
+        success: false,
+        error:
+          "I couldn’t receive your message. Please try again or email me directly.",
+      },
+      { status: 503 },
     );
   }
 }

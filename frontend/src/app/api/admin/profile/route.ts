@@ -1,3 +1,4 @@
+import {publishedProfile} from "@/lib/published";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { personalData } from "@/constants/personal";
@@ -6,7 +7,7 @@ export async function GET() {
   try {
     const profile = await prisma.profile.findFirst().catch(() => null);
     if (profile) {
-      return NextResponse.json({ success: true, profile });
+      return NextResponse.json({ success: true, profile:publishedProfile(profile) });
     }
     return NextResponse.json({
       success: true,
@@ -16,11 +17,11 @@ export async function GET() {
         role: personalData.role,
         tagline: personalData.tagline,
         bio: personalData.bio,
-        photoUrl: "/photo.jpg",
+        photoUrl: "/signal/satyapradip.jpeg",
         resumeUrl: personalData.contact.resumeUrl,
       },
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({
       success: true,
       profile: {
@@ -29,7 +30,7 @@ export async function GET() {
         role: personalData.role,
         tagline: personalData.tagline,
         bio: personalData.bio,
-        photoUrl: "/photo.jpg",
+        photoUrl: "/signal/satyapradip.jpeg",
         resumeUrl: personalData.contact.resumeUrl,
       },
     });
@@ -55,21 +56,7 @@ export async function PUT(req: Request) {
     }
 
     return NextResponse.json({ success: true, profile: updated });
-  } catch (error: any) {
-    console.warn("Database save failed (MongoDB connection timeout). Returning updated local profile payload.", error?.message);
-    // Graceful fallback if database connection times out
-    return NextResponse.json({
-      success: true,
-      profile: {
-        id: "fallback-id",
-        name,
-        role,
-        tagline,
-        bio,
-        photoUrl,
-        resumeUrl,
-      },
-      warning: "Saved locally. (Database connection is offline or timed out)",
-    });
+  } catch {
+    return NextResponse.json({ success:false,error:"Profile changes were not saved. Please try again." }, {status:503});
   }
 }

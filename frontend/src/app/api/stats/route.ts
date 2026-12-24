@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { projectsData } from "@/constants/projects";
 import { skillsData } from "@/constants/skills";
-import { experienceData } from "@/constants/experience";
 import { educationData } from "@/constants/education";
 import { certificationsData } from "@/constants/certifications";
 import { personalData } from "@/constants/personal";
@@ -12,10 +11,9 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const [projectCount, skillCats, expCount, eduList, certCount] = await Promise.all([
+    const [projectCount, skillCats, eduList, certCount] = await Promise.all([
       prisma.project.count().catch(() => 0),
       prisma.skillCategory.findMany().catch(() => []),
-      prisma.experience.count().catch(() => 0),
       prisma.education.findMany().catch(() => []),
       prisma.certification.count().catch(() => 0),
     ]);
@@ -29,8 +27,7 @@ export async function GET() {
       totalSkills = skillsData.reduce((acc, cat) => acc + cat.skills.length, 0);
     }
 
-    const totalExperience = expCount > 0 ? expCount : experienceData.length;
-    const cgpa = (eduList && eduList.length > 0 && eduList[0].cgpa) ? eduList[0].cgpa : personalData.stats.cgpa;
+    const score = eduList[0]?.cgpa === "9.29" ? educationData.cgpa : eduList[0]?.cgpa || educationData.cgpa;
 
     return NextResponse.json(
       {
@@ -39,13 +36,13 @@ export async function GET() {
           experienceYears: personalData.stats.experienceYears,
           projectsCompleted: totalProjects,
           technologiesCount: totalSkills,
-          cgpa: cgpa,
+          score,
           totalAcademic: (eduList?.length || 1) + (certCount > 0 ? certCount : certificationsData.length),
         },
       },
       { headers: { "Cache-Control": "no-store, max-age=0" } }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       {
         success: true,
@@ -53,7 +50,7 @@ export async function GET() {
           experienceYears: personalData.stats.experienceYears,
           projectsCompleted: projectsData.length,
           technologiesCount: skillsData.reduce((acc, cat) => acc + cat.skills.length, 0),
-          cgpa: personalData.stats.cgpa,
+          score: educationData.cgpa,
           totalAcademic: 1 + certificationsData.length,
         },
       },

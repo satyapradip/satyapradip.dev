@@ -1,3 +1,4 @@
+import {publishedExperience} from "@/lib/published";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { experienceData as fallbackExperiences } from "@/constants/experience";
@@ -26,7 +27,7 @@ export async function GET() {
     await ensureExperienceSeeded();
     const list = await prisma.experience.findMany();
     if (list.length > 0) {
-      return NextResponse.json({ success: true, experiences: list });
+      return NextResponse.json({ success: true, experiences: publishedExperience(list) });
     }
     const formatted = fallbackExperiences.map((e, idx) => ({
       id: `fallback-${idx}`,
@@ -39,7 +40,7 @@ export async function GET() {
       caseStudyUrl: e.caseStudyUrl || null,
     }));
     return NextResponse.json({ success: true, experiences: formatted });
-  } catch (error) {
+  } catch {
     const formatted = fallbackExperiences.map((e, idx) => ({
       id: `fallback-${idx}`,
       year: e.year,
@@ -73,8 +74,8 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true, experience: created });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Could not save changes. Please try again." }, { status: 500 });
   }
 }
 
@@ -130,8 +131,8 @@ export async function PUT(req: Request) {
     });
 
     return NextResponse.json({ success: true, experience: updated });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Could not save changes. Please try again." }, { status: 500 });
   }
 }
 
@@ -159,7 +160,7 @@ export async function DELETE(req: Request) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Could not save changes. Please try again." }, { status: 500 });
   }
 }

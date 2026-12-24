@@ -1,43 +1,27 @@
-import React from "react";
+import { siteUrl } from "@/lib/site";
+import { personalData as me } from "@/constants/personal";
 
 export function JsonLd() {
-  const personSchema = {
+  const person = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: "Satyapradip Das",
-    alternateName: ["Satyapradip"],
-    jobTitle: "Full-Stack Developer & AI-ML Engineer",
-    description:
-      "Full-Stack Developer and AI-ML Engineer specializing in React, Next.js, Node.js, Python, MERN stack, and Machine Learning integrations.",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "https://satyapradip.dev",
-    image: `${process.env.NEXT_PUBLIC_SITE_URL || "https://satyapradip.dev"}/uploads/profile-photo.jpg`,
-    sameAs: [
-      "https://github.com/satyapradip",
-      "https://linkedin.com/in/satyapradip",
-    ],
-    knowsAbout: [
-      "Full-Stack Web Development",
-      "React",
-      "Next.js",
-      "TypeScript",
-      "Node.js",
-      "Python",
-      "Machine Learning",
-      "MERN Stack",
-      "MongoDB",
-      "PostgreSQL",
-      "Docker",
-    ],
-    alumniOf: {
-      "@type": "EducationalOrganization",
-      name: "Computer Science & Engineering University",
+    name: me.name,
+    jobTitle: me.role,
+    description: me.tagline,
+    url: siteUrl,
+    image: siteUrl + "/signal/satyapradip.jpeg",
+    sameAs: [me.contact.github, me.contact.linkedin],
+    affiliation: {
+      "@type": "CollegeOrUniversity",
+      name: "Brainware University",
     },
   };
-
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(person).replace(/</g, "\\u003c"),
+      }}
     />
   );
 }

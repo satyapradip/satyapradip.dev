@@ -4,16 +4,16 @@ import Providers from "@/components/providers/Providers";
 import { JsonLd } from "@/components/seo/JsonLd";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://satyapradip.dev";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Satyapradip Das | Full-Stack Developer & AI-ML Engineer",
+    default: "Satyapradip Das | Full-Stack Developer",
     template: "%s | Satyapradip Das",
   },
   description:
-    "Portfolio of Satyapradip Das — Full-Stack Developer & AI-ML Engineer specializing in Next.js, React, Node.js, Python, MERN stack, scalable web architectures, and Machine Learning integrations.",
+    "Portfolio of Satyapradip Das — Full-Stack Developer specializing in Next.js, React, Node.js, Python, MERN stack, scalable web architectures, and Machine Learning integrations.",
   keywords: [
     "Satyapradip Das",
     "Satyapradip",
@@ -38,26 +38,26 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    title: "Satyapradip Das | Full-Stack Developer & AI-ML Engineer",
+    title: "Satyapradip Das | Full-Stack Developer",
     description:
       "Explore featured projects, technical stack, production architectures, and experience of Satyapradip Das.",
     siteName: "Satyapradip Das Portfolio",
     images: [
       {
-        url: `${siteUrl}/uploads/og-image.jpg`,
-        width: 1200,
-        height: 630,
-        alt: "Satyapradip Das — Full-Stack & AI-ML Engineer",
+        url: `${siteUrl}/signal/satyapradip.jpeg`,
+        width: 1122,
+        height: 1402,
+        alt: "Satyapradip Das, Full-Stack Developer",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Satyapradip Das | Full-Stack Developer & AI-ML Engineer",
+    title: "Satyapradip Das | Full-Stack Developer",
     description:
-      "Full-Stack Developer & AI-ML Engineer specializing in scalable web apps and Machine Learning integrations.",
-    creator: "@satyapradip",
-    images: [`${siteUrl}/uploads/og-image.jpg`],
+      "Full-Stack Developer specializing in scalable web apps and Machine Learning integrations.",
+
+    images: [`${siteUrl}/signal/satyapradip.jpeg`],
   },
   robots: {
     index: true,
@@ -80,7 +80,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${montserrat.variable} ${workSans.variable} h-full antialiased scroll-smooth`}
+      className={`${montserrat.variable} ${workSans.variable} h-full antialiased`}
     >
       <head>
         <JsonLd />

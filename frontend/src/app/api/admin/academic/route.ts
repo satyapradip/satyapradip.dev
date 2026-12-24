@@ -1,3 +1,4 @@
+import {publishedEducation,publishedCertifications} from "@/lib/published";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { educationData as fallbackEducation } from "@/constants/education";
@@ -44,7 +45,7 @@ export async function GET() {
 
     const education =
       eduList.length > 0
-        ? eduList
+        ? publishedEducation(eduList).filter(e=>"id" in e)
         : [
             {
               id: "fallback-edu-0",
@@ -58,7 +59,7 @@ export async function GET() {
 
     const certs =
       certList.length > 0
-        ? certList
+        ? publishedCertifications(certList)
         : fallbackCerts.map((c, idx) => ({
             id: `fallback-cert-${idx}`,
             title: c.title,
@@ -67,7 +68,7 @@ export async function GET() {
           }));
 
     return NextResponse.json({ success: true, education, certifications: certs });
-  } catch (error) {
+  } catch {
     return NextResponse.json({
       success: true,
       education: [
@@ -119,8 +120,8 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ success: false, error: "Invalid type" }, { status: 400 });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Could not save changes. Please try again." }, { status: 500 });
   }
 }
 
@@ -156,7 +157,7 @@ export async function DELETE(req: Request) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ success: false, error: "Could not save changes. Please try again." }, { status: 500 });
   }
 }

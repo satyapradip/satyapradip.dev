@@ -1,26 +1,17 @@
-import { CertificationItem } from "@/types";
+import type { CertificationItem } from "@/types";
 
 export const certificationsData: CertificationItem[] = [
   {
     id: "oci-ai",
-    title: "OCI AI Foundations Certified",
-    issuer: "Oracle Cloud Infrastructure",
+    title: "Oracle Cloud Infrastructure (OCI) 2025 AI Foundations Associate",
+    issuer: "Oracle",
   },
+  { id: "full-stack", title: "Full Stack Web Development", issuer: "Udemy" },
+  { id: "python-dsa", title: "Decode Python with DSA", issuer: "" },
   {
-    id: "samsung-ai",
-    title: "Samsung Innovation Campus — AI Certification",
-    issuer: "Samsung",
-  },
-  {
-    id: "adv-software-eng",
-    title: "Advanced Software Engineering",
-    issuer: "Industry Standard",
-  },
-  {
-    id: "python-dsa",
-    title: "Python + Data Structures & Algorithms",
-    issuer: "Algorithmic Mastery",
+    id: "software-engineering",
+    title: "Advanced Software Engineering Job Simulation",
+    issuer: "",
   },
 ];
-
 export const certifications = certificationsData;

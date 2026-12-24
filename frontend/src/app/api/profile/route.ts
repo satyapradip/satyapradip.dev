@@ -1,3 +1,4 @@
+import {publishedProfile} from "@/lib/published";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { personalData } from "@/constants/personal";
@@ -13,7 +14,7 @@ export async function GET() {
         {
           success: true,
           profile: {
-            ...profile,
+            ...publishedProfile(profile),
             email: personalData.contact.email,
             phone: personalData.contact.phone,
           },
@@ -31,13 +32,13 @@ export async function GET() {
           bio: personalData.bio,
           email: personalData.contact.email,
           phone: personalData.contact.phone,
-          photoUrl: "/photo.jpg",
+          photoUrl: "/signal/satyapradip.jpeg",
           resumeUrl: personalData.contact.resumeUrl,
         },
       },
       { headers: { "Cache-Control": "no-store, max-age=0" } }
     );
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       {
         success: true,
@@ -48,7 +49,7 @@ export async function GET() {
           bio: personalData.bio,
           email: personalData.contact.email,
           phone: personalData.contact.phone,
-          photoUrl: "/photo.jpg",
+          photoUrl: "/signal/satyapradip.jpeg",
           resumeUrl: personalData.contact.resumeUrl,
         },
       },

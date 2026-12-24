@@ -1,31 +1,63 @@
-import { SkillCategory } from "@/types";
-
+import type { SkillCategory } from "@/types";
 export const skillsData: SkillCategory[] = [
   {
-    title: "Backend",
-    iconName: "Server",
-    skills: ["Node.js", "Express.js", "REST APIs", "JWT", "RBAC", "MVC Architecture", "Security & Helmet"],
+    title: "Languages",
+    iconName: "Code",
+    skills: ["JavaScript (ES6+)", "TypeScript", "Python", "SQL", "HTML", "CSS"],
   },
   {
     title: "Frontend",
     iconName: "Layout",
-    skills: ["React 19", "Next.js 16", "TypeScript", "Tailwind CSS v4", "Redux Toolkit", "Responsive UI"],
+    skills: ["React.js", "Next.js", "Redux", "Tailwind CSS"],
   },
   {
-    title: "AI & ML",
-    iconName: "Cpu",
-    skills: ["Gemini API", "OpenAI API", "Prompt Engineering", "AI Pipelines", "LLM Integration"],
+    title: "Backend",
+    iconName: "Server",
+    skills: [
+      "Node.js",
+      "Express.js",
+      "FastAPI",
+      "REST APIs",
+      "JWT authentication",
+      "OAuth 2.0",
+      "NextAuth",
+      "Socket.IO",
+    ],
   },
   {
-    title: "Database",
+    title: "Databases",
     iconName: "Database",
-    skills: ["MongoDB", "PostgreSQL", "Supabase", "Mongoose", "Schema Design", "Indexing"],
+    skills: [
+      "MongoDB",
+      "PostgreSQL (PostGIS)",
+      "SQLite",
+      "SQLAlchemy",
+      "Redis",
+    ],
   },
   {
-    title: "Developer Tools",
+    title: "Tools",
     iconName: "Wrench",
-    skills: ["Git & GitHub", "Docker", "Postman", "VS Code", "npm / npx", "Vercel"],
+    skills: [
+      "Git",
+      "GitHub",
+      "Postman",
+      "llama.cpp",
+      "Gemini API",
+      "Sarvam AI",
+      "Cloudinary",
+    ],
+  },
+  {
+    title: "Core concepts",
+    iconName: "Book",
+    skills: [
+      "Data structures and algorithms",
+      "OOP",
+      "REST API design",
+      "Responsive web design",
+      "Agile methodology",
+    ],
   },
 ];
-
 export const skillCategories = skillsData;

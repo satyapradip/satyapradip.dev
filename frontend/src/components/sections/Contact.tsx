@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ArrowUpRight, Mail, Send, CheckCircle2, Copy, Check, Loader2, AlertCircle, FileText, Phone } from "lucide-react";
+import { ArrowUpRight, Send, CheckCircle2, Copy, Check, Loader2, AlertCircle, FileText, Phone } from "lucide-react";
 import { personalData } from "@/constants/personal";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
 
@@ -83,8 +83,8 @@ export function Contact() {
       } else {
         setErrorMsg(data.error || "Failed to send message.");
       }
-    } catch (err: any) {
-      setErrorMsg(err.message || "An unexpected network error occurred.");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "An unexpected network error occurred.");
     } finally {
       setLoading(false);
     }

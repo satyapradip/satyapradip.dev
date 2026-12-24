@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, FileText, Github, Sparkles } from "lucide-react";
+import { Menu, FileText, Github } from "lucide-react";
 import { personalData } from "@/constants/personal";
 import {
   Sheet,

@@ -7,6 +7,14 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// One atomic, versioned publication per section. Original records remain
+// available for the first read and are never reseeded or overwritten.
+model PortfolioSection {
+  id       String @id @map("_id")
+  revision Int
+  items    Json
+}
+
 model User {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   email     String   @unique

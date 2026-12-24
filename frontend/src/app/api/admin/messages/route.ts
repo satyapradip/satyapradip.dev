@@ -1,91 +1,47 @@
-import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { readFile, writeFile } from "fs/promises";
-import path from "path";
-
-async function getLocalMessages() {
-  try {
-    const filePath = path.join(process.cwd(), "public", "messages", "inbox.json");
-    const fileData = await readFile(filePath, "utf-8");
-    return JSON.parse(fileData);
-  } catch (e) {
-    return [];
-  }
-}
-
+import { requireOwner, problem } from "@/lib/owner";
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
-    const dbMessages = await prisma.message.findMany({
-      orderBy: { createdAt: "desc" },
-    }).catch(() => []);
-
-    const localMessages = await getLocalMessages();
-
-    // Merge DB and local backup messages, removing duplicates by ID
-    const merged = [...dbMessages];
-    for (const msg of localMessages) {
-      if (!merged.some((m) => m.id === msg.id)) {
-        merged.push(msg);
-      }
-    }
-
-    // Sort by createdAt descending
-    merged.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-
-    return NextResponse.json({ success: true, messages: merged });
-  } catch (error: any) {
-    const localMessages = await getLocalMessages();
-    return NextResponse.json({ success: true, messages: localMessages });
+    return Response.json(
+      {
+        success: true,
+        messages: await prisma.message.findMany({
+          orderBy: { createdAt: "desc" },
+        }),
+      },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
+  } catch {
+    return problem("Inbox unavailable.", 503);
   }
 }
-
 export async function PUT(req: Request) {
+  const denied = await requireOwner(req);
+  if (denied) return denied;
+  const body = await req.json().catch(() => null);
+  if (typeof body?.id !== "string" || typeof body.read !== "boolean")
+    return problem("Invalid message.");
   try {
-    const body = await req.json();
-    const { id, read } = body;
-
-    if (!id) {
-      return NextResponse.json({ success: false, error: "Message ID missing" }, { status: 400 });
-    }
-
-    if (!id.startsWith("local-")) {
-      await prisma.message.update({
-        where: { id },
-        data: { read: Boolean(read) },
-      });
-    } else {
-      const filePath = path.join(process.cwd(), "public", "messages", "inbox.json");
-      const localMessages = await getLocalMessages();
-      const updated = localMessages.map((m: any) => (m.id === id ? { ...m, read: Boolean(read) } : m));
-      await writeFile(filePath, JSON.stringify(updated, null, 2));
-    }
-
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    await prisma.message.update({
+      where: { id: body.id },
+      data: { read: body.read },
+    });
+    return Response.json({ success: true });
+  } catch {
+    return problem("Could not update message.", 503);
   }
 }
-
 export async function DELETE(req: Request) {
+  const denied = await requireOwner(req);
+  if (denied) return denied;
+  const id = new URL(req.url).searchParams.get("id");
+  if (!id) return problem("Missing message.");
   try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-
-    if (!id) {
-      return NextResponse.json({ success: false, error: "Message ID missing" }, { status: 400 });
-    }
-
-    if (!id.startsWith("local-")) {
-      await prisma.message.delete({ where: { id } });
-    } else {
-      const filePath = path.join(process.cwd(), "public", "messages", "inbox.json");
-      const localMessages = await getLocalMessages();
-      const filtered = localMessages.filter((m: any) => m.id !== id);
-      await writeFile(filePath, JSON.stringify(filtered, null, 2));
-    }
-
-    return NextResponse.json({ success: true });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    await prisma.message.delete({ where: { id } });
+    return Response.json({ success: true });
+  } catch {
+    return problem("Could not delete message.", 503);
   }
 }

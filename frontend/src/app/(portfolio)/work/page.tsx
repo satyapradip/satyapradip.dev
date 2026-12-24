@@ -1,7 +1,8 @@
-import Image from "next/image";
+import { ProjectImage } from "@/components/signal/Projects";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { studies } from "@/components/signal/content";
+import { published } from "@/lib/portfolio";
+export const dynamic = "force-dynamic";
 import { Title, Connect } from "@/components/signal/shared";
 import { Archive } from "@/components/signal/Projects";
 import { pageMeta } from "@/lib/site";
@@ -11,7 +12,8 @@ export const metadata = pageMeta(
   "/work",
   "Explore SafarAI, DeskLoom and Panchayat, plus my public GitHub projects.",
 );
-export default function Work() {
+export default async function Work() {
+  const projects = await published("projects");
   return (
     <>
       <div className="mast">
@@ -20,26 +22,21 @@ export default function Work() {
           Project archive
         </a>
       </div>
-      {studies.map((p, i) => (
-        <Link key={p.id} href={"/work/" + p.id} className="spread">
-          <div>
-            <h2>{p.name}</h2>
-            <p>{p.field}</p>
-            <span className="line">
-              View case study <ArrowUpRight className="arrow" />
-            </span>
-          </div>
-          <Image
-            src={"/signal/" + p.image}
-            alt={p.alt}
-            width={1440}
-            height={900}
-            loading={i === 0 ? "eager" : "lazy"}
-            sizes="(max-width:760px) 90vw, 52vw"
-          />
-        </Link>
-      ))}
-      <Archive />
+      {projects
+        .filter((p) => p.featured)
+        .map((p, i) => (
+          <Link key={p.id} href={"/work/" + p.id} className="spread">
+            <div>
+              <h2>{p.title}</h2>
+              <p>{p.subtitle}</p>
+              <span className="line">
+                View case study <ArrowUpRight className="arrow" />
+              </span>
+            </div>
+            <ProjectImage project={p} eager={i === 0} />
+          </Link>
+        ))}
+      <Archive projects={projects.filter((p) => !p.featured)} />
       <Connect />
     </>
   );

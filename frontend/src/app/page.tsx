@@ -3,30 +3,33 @@ import { Shell } from "@/components/signal/Shell";
 import { Block, Connect, Wave } from "@/components/signal/shared";
 import { HeroText } from "@/components/signal/Profile";
 import { Portrait } from "@/components/signal/Motion";
-import { studies } from "@/components/signal/content";
+import { published } from "@/lib/portfolio";
+export const dynamic = "force-dynamic";
 
-export default function Home() {
+export default async function Home() {
+  const [[profile], projects] = await Promise.all([
+    published("profile"),
+    published("projects"),
+  ]);
   return (
     <Shell>
       <section className="hero">
-        <HeroText />
+        <HeroText profile={profile} />
         <Portrait />
       </section>
       <section aria-label="Featured work" id="projects">
-        {studies.map((p) => (
-          <Link key={p.id} href={"/work/" + p.id} className="track">
-            <strong>{p.name}</strong>
-            <Wave />
-            <span className="line">Explore project</span>
-          </Link>
-        ))}
+        {projects
+          .filter((p) => p.featured)
+          .map((p) => (
+            <Link key={p.id} href={"/work/" + p.id} className="track">
+              <strong>{p.title}</strong>
+              <Wave />
+              <span className="line">Explore project</span>
+            </Link>
+          ))}
       </section>
       <Block title="About me">
-        <p className="lead">
-          I build web apps in Kolkata. My recent work includes an EV trip
-          planner, a local AI workspace and a way to report village issues by
-          voice.
-        </p>
+        <p className="lead">{profile.tagline}</p>
         <div className="actions">
           <Link className="line" href="/about">
             More about me

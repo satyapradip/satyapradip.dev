@@ -641,6 +641,44 @@ body:has(.signal) {
     font-weight: 680;
     margin-right: auto;
   }
+  footer .owner-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .project-type {
+    display: grid;
+    place-items: center;
+    padding: 9%;
+    background: #151411;
+    color: #fffaf5;
+    aspect-ratio: 1.6;
+    width: 100%;
+    font-size: clamp(24px, 4vw, 72px);
+    font-weight: 660;
+    letter-spacing: -0.06em;
+    line-height: 1.05;
+  }
+  .track strong,
+  .feature .display,
+  .spread h2,
+  .record strong,
+  .cta span,
+  .row h3,
+  .tabs button,
+  .project-type {
+    overflow-wrap: anywhere;
+    min-width: 0;
+    white-space: normal;
+  }
+  .track strong {
+    max-width: 33%;
+  }
+  .tabs {
+    flex-wrap: wrap;
+  }
   #intro {
     color: var(--muted);
   }
@@ -782,6 +820,7 @@ body:has(.signal) {
     }
     .track strong {
       font-size: clamp(21px, 6.2vw, 32px);
+      max-width: 40%;
     }
     .track .wave {
       width: 18%;
@@ -926,6 +965,9 @@ body:has(.signal) {
     }
   }
   @media (max-width: 365px) {
+    .track strong {
+      max-width: 51%;
+    }
     .track .wave {
       display: none;
     }

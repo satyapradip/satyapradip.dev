@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Award, ShieldCheck, CheckCircle } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { certificationsData } from "@/constants/certifications";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";

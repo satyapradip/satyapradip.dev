@@ -1,0 +1,532 @@
+@font-face {
+  font-family: Studio;
+  src: url(/signal/inter.woff2);
+  font-weight: 100 900;
+  font-display: swap;
+}
+.studio {
+  --paper: #fffbf6;
+  --red: #cc210d;
+  --sub: #645f5a;
+  --edge: #cec9c2;
+  flex: 1;
+  background: var(--paper);
+  color: #121110;
+  min-height: 100dvh;
+  font:
+    500 16px/1.45 Studio,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.025em;
+  * {
+    min-width: 0;
+  }
+  :is(a, button) {
+    color: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      background 0.15s;
+    min-height: 42px;
+    font-weight: 590;
+  }
+  :is(a, button):hover {
+    color: var(--red);
+  }
+  :is(button, input, textarea):disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 3px;
+  }
+  svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.8;
+    flex: none;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 78px;
+    border-bottom: 2px solid;
+  }
+  header div {
+    display: flex;
+    gap: 20px;
+  }
+  .mark {
+    font-size: 20px;
+    letter-spacing: -0.055em;
+    font-weight: 730;
+  }
+  .mark svg {
+    width: 48px;
+    height: 41px;
+    margin-right: 10px;
+    stroke-width: 10;
+  }
+  .mark span,
+  small {
+    color: var(--sub);
+  }
+  .desk,
+  .login {
+    width: min(93%, 1540px);
+    margin: auto;
+  }
+  .loginBody {
+    min-height: calc(100dvh - 80px);
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    align-items: center;
+  }
+  .loginBody form {
+    width: min(100%, 400px);
+    justify-self: center;
+    display: grid;
+    gap: 25px;
+  }
+  .loginBody form h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .loginBody form h2 svg {
+    width: 26px;
+    height: 26px;
+  }
+  .loginBody .primary {
+    justify-content: space-between;
+  }
+  .cover {
+    display: grid;
+    gap: 50px;
+  }
+  .cover h1 {
+    font-size: clamp(72px, 9.4vw, 152px);
+    letter-spacing: -0.095em;
+    line-height: 0.92;
+    margin-top: 20px;
+  }
+  .wave {
+    width: 80%;
+    height: auto;
+    fill: var(--red);
+  }
+  .password {
+    display: block;
+    position: relative;
+  }
+  .password button {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 4px;
+    width: 42px;
+    justify-content: center;
+  }
+  .password input {
+    padding-right: 46px;
+  }
+  h1,
+  h2,
+  strong {
+    font-weight: 680;
+    line-height: 1.04;
+  }
+  h1 {
+    font-size: clamp(44px, 5.2vw, 84px);
+    letter-spacing: -0.078em;
+  }
+  h1 span,
+  .danger,
+  [role="alert"] {
+    color: var(--red);
+  }
+  h2 {
+    font-size: clamp(28px, 3vw, 46px);
+    letter-spacing: -0.062em;
+  }
+  .primary {
+    align-self: center;
+    justify-content: center;
+    background: #111;
+    color: white;
+    border-radius: 6px;
+    padding: 13px 20px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .primary:hover:not(:disabled) {
+    background: var(--red);
+    color: white;
+  }
+  label {
+    display: block;
+    font-weight: 620;
+    font-size: 15px;
+  }
+  :is(input:not([type="checkbox"]), textarea) {
+    display: block;
+    width: 100%;
+    font:
+      450 16px/1.45 Studio,
+      Arial,
+      sans-serif;
+    letter-spacing: -0.02em;
+    background: #fffefc;
+    border: 1px solid #aba59d;
+    border-radius: 5px;
+    padding: 12px 14px;
+    margin-top: 7px;
+    color: #121110;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .desk {
+    display: grid;
+    grid-template-columns: 235px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-height: 100dvh;
+  }
+  .desk header {
+    grid-column: 1/-1;
+  }
+  aside {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding: 50px 22px 24px 0;
+    border-right: 1px solid var(--edge);
+  }
+  nav {
+    display: grid;
+    gap: 4px;
+  }
+  aside > a,
+  nav a,
+  aside button {
+    gap: 13px;
+    padding: 11px 14px;
+    min-height: 46px;
+  }
+  nav a[aria-current] {
+    background: #161412;
+    color: white;
+    border-radius: 5px;
+  }
+  nav a[aria-current] svg {
+    color: #ff6045;
+  }
+  aside button {
+    margin-top: auto;
+  }
+  .toggle {
+    display: none;
+  }
+  .desk main {
+    padding: 50px 0 48px clamp(28px, 5vw, 88px);
+  }
+  .heading,
+  .tools,
+  .save,
+  .banner,
+  .media {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+  .heading,
+  .save,
+  .banner {
+    justify-content: space-between;
+  }
+  .heading {
+    padding-bottom: 30px;
+  }
+  .banner {
+    padding: clamp(25px, 3.3vw, 54px);
+    background: #161412;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .banner h2 {
+    margin: 12px 0 28px;
+  }
+  .banner small {
+    color: #ddd9d5;
+  }
+  .banner a,
+  .sample a,
+  .message a,
+  [role="status"] a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .banner .wave {
+    width: 44%;
+    fill: #ff422a;
+  }
+  .overview {
+    margin-top: 32px;
+  }
+  .overview a,
+  .rows button {
+    display: flex;
+    gap: 20px;
+    width: 100%;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--edge);
+    text-align: left;
+  }
+  .overview strong,
+  .rows strong {
+    font-size: clamp(19px, 1.6vw, 28px);
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+  .overview small,
+  .rows span {
+    flex: 1;
+  }
+  .overview small {
+    text-align: right;
+  }
+  .rows small {
+    display: block;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+  .rows em {
+    font:
+      580 13px Studio,
+      sans-serif;
+    letter-spacing: -0.01em;
+    color: var(--red);
+  }
+  .tools,
+  .media {
+    gap: 24px;
+    font-size: 15px;
+  }
+  .tools {
+    border-block: 1px solid var(--edge);
+    padding: 5px 0;
+    margin-bottom: 28px;
+  }
+  .tools .danger {
+    margin-left: auto;
+  }
+  fieldset {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    min-inline-size: 0;
+  }
+  .wide {
+    grid-column: 1/-1;
+  }
+  .wide small {
+    display: block;
+    margin-top: 7px;
+  }
+  .flag,
+  .upload {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .flag input {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--red);
+  }
+  .upload {
+    position: relative;
+    min-height: 42px;
+  }
+  .upload input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .upload:focus-within {
+    outline: 2px solid var(--red);
+  }
+  .save {
+    background: var(--paper);
+    position: sticky;
+    bottom: 0;
+    border-top: 1px solid var(--edge);
+    padding: 15px 0;
+    margin-top: 28px;
+    z-index: 2;
+  }
+  .save span {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .sample,
+  .message {
+    overflow-wrap: anywhere;
+    display: grid;
+    justify-items: start;
+    gap: 15px;
+  }
+  .sample p,
+  .message p {
+    white-space: pre-line;
+  }
+  .sample iframe {
+    width: 100%;
+    height: 56vh;
+    border: 1px solid var(--edge);
+  }
+  .sample img {
+    max-height: 480px;
+    object-fit: contain;
+    object-position: left;
+  }
+  .message {
+    padding: 24px 0;
+    border-top: 1px solid var(--edge);
+  }
+  .message .tools {
+    border: 0;
+    margin: 0;
+  }
+  [role="status"] {
+    padding: 5px 14px;
+    margin-bottom: 16px;
+    border-left: 3px solid var(--red);
+    background: #f4eee6;
+  }
+  .rows + p {
+    margin-top: 25px;
+  }
+  @media (max-width: 960px) {
+    .desk {
+      display: block;
+    }
+    .desk main {
+      padding: 32px 0;
+    }
+    .toggle {
+      display: inline-flex;
+      justify-content: center;
+      width: 42px;
+    }
+    .toggle svg {
+      width: 25px;
+      height: 25px;
+    }
+    aside {
+      display: none;
+      padding: 15px 0;
+      border: 0;
+      border-bottom: 2px solid;
+      gap: 8px;
+    }
+    aside.expanded {
+      display: flex;
+    }
+    .loginBody {
+      gap: 36px;
+    }
+  }
+  @media (max-width: 690px) {
+    .login,
+    .desk {
+      width: 90%;
+    }
+    header {
+      min-height: 66px;
+      font-size: 14px;
+    }
+    header div {
+      gap: 4px;
+    }
+    .mark {
+      font-size: 16px;
+      gap: 5px;
+    }
+    .mark svg {
+      width: 34px;
+      height: 32px;
+      margin-right: 3px;
+    }
+    .loginBody {
+      display: block;
+      padding: 45px 0;
+    }
+    .loginBody form {
+      margin: 40px auto 0;
+    }
+    .loginBody .wave {
+      width: 35%;
+    }
+    .cover {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 0;
+    }
+    .cover h1 {
+      margin: 0;
+      font-size: clamp(46px, 12vw, 72px);
+    }
+    .cover div > span,
+    .banner .wave {
+      display: none;
+    }
+    .heading {
+      padding-bottom: 22px;
+      gap: 12px;
+    }
+    .overview a,
+    .rows button {
+      gap: 12px;
+      padding: 20px 0;
+    }
+    .overview small {
+      font-size: 12px;
+    }
+    fieldset {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .save {
+      gap: 9px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    .save .primary {
+      width: 100%;
+    }
+    .save [role="alert"] {
+      flex-basis: 100%;
+    }
+    .tools,
+    .media {
+      gap: 14px;
+      font-size: 14px;
+    }
+    .primary {
+      font-size: 15px;
+      padding: 12px 14px;
+    }
+  }
+}

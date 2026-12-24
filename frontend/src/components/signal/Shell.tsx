@@ -1,5 +1,6 @@
 "use client";
 
+import { LockKeyhole } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -124,6 +125,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <button id="intro" onClick={() => setReplay((x) => x + 1)}>
             Replay intro
           </button>
+          <Link className="owner-link" href="/admin/login" prefetch={false}>
+            <LockKeyhole size={13} aria-hidden="true" />
+            Admin login
+          </Link>
         </footer>
       </div>
       <Motion replay={replay} />

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, ExternalLink, Github, Layers, Sparkles, Filter } from "lucide-react";
+import { ExternalLink, Github, Filter } from "lucide-react";
 import { projectsData } from "@/constants/projects";
 import { Project } from "@/types";
 import {

@@ -2,6 +2,8 @@
 
 @layer base {
   :root {
+    --font-work-sans: Inter, Arial;
+    --font-montserrat: Inter, Arial;
     --background: #faf8ff;
     --foreground: #151b29;
     --surface: #faf8ff;

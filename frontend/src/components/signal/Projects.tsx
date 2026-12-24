@@ -2,40 +2,59 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { archive, studies, type Study } from "./content";
+import Link from "next/link";
+import type { PortfolioProject } from "@/lib/sections";
+import { imageSource } from "@/lib/media";
 import { personalData } from "@/constants/personal";
 import { External } from "./shared";
-import { useContent } from "./useContent";
+export function ProjectImage({
+  project: p,
+  eager = false,
+  zoom = false,
+}: {
+  project: PortfolioProject;
+  eager?: boolean;
+  zoom?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (!p.imageUrl || failed)
+    return <span className="project-type">{p.badge || p.title}</span>;
+  return (
+    <Image
+      src={imageSource(p.imageUrl)}
+      alt={p.title + " screenshot"}
+      onError={() => setFailed(true)}
+      width={1440}
+      height={900}
+      loading={eager ? "eager" : "lazy"}
+      unoptimized={zoom || p.imageUrl.startsWith("https:")}
+      sizes="(max-width:760px) 90vw, 52vw"
+    />
+  );
+}
 
-export function Screenshot({ project: p }: { project: Study }) {
+export function Screenshot({ project: p }: { project: PortfolioProject }) {
   const zoom = useRef<HTMLDialogElement>(null);
-  const src = "/signal/" + p.image;
+
   return (
     <>
       <button
         className="shot"
-        aria-label={"Enlarge " + p.name + " screenshot"}
+        aria-label={"Enlarge " + p.title + " screenshot"}
         onClick={() => zoom.current?.showModal()}
       >
-        <Image
-          src={src}
-          alt={p.alt}
-          width={1440}
-          height={900}
-          loading="eager"
-          sizes="(max-width:760px) 90vw, 50vw"
-        />
+        <ProjectImage project={p} eager />
         <span>+</span>
       </button>
       <dialog
         ref={zoom}
-        aria-label={p.name + " screenshot"}
+        aria-label={p.title + " screenshot"}
         onClick={(e) => {
           if (e.target === zoom.current) zoom.current?.close();
         }}
       >
         <button onClick={() => zoom.current?.close()}>Close</button>
-        <Image src={src} alt={p.alt} width={1440} height={900} unoptimized />
+        <ProjectImage project={p} zoom />
       </dialog>
     </>
   );
@@ -63,45 +82,15 @@ export function Steps({ steps }: { steps: string[][] }) {
   );
 }
 
-type Entry = {
-  title: string;
-  subtitle: string;
-  description: string;
-  techStack: string[];
-  githubUrl?: string;
-  liveUrl?: string;
-};
-export function Archive() {
+export function Archive({ projects }: { projects: PortfolioProject[] }) {
   const github = personalData.contact.github;
   const [query, setQuery] = useState("");
-  const saved = useContent<{ projects: Entry[] }>("projects");
-  const items = archive.map(([title, desc, repo, stack]) => ({
-    title,
-    desc,
-    url: github + "/" + repo,
-    stack,
+  const items = projects.map((p) => ({
+    title: p.title,
+    desc: p.subtitle || p.description,
+    url: "/work/" + p.id,
+    stack: p.techStack.join(", "),
   }));
-  for (const p of saved?.projects ?? []) {
-    if (
-      studies.some((s) =>
-        p.title.toLowerCase().startsWith(s.name.toLowerCase()),
-      )
-    )
-      continue;
-    const url = [p.githubUrl, p.liveUrl].find((u) => u?.startsWith("https://"));
-    if (!url) continue;
-    const i = items.findIndex(
-      (row) => row.title === p.title || row.url === url.replace(/\.git$/, ""),
-    );
-    const row = {
-      title: p.title,
-      desc: p.subtitle || p.description,
-      url: url.replace(/\.git$/, ""),
-      stack: p.techStack.join(", "),
-    };
-    if (i < 0) items.push(row);
-    else items[i] = row;
-  }
   const visible = items.filter((item) =>
     Object.values(item)
       .join(" ")
@@ -121,18 +110,12 @@ export function Archive() {
         />
       </div>
       {visible.map(({ title, url, stack, desc }) => (
-        <a
-          key={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="record"
-          href={url}
-        >
+        <Link key={url} className="record" href={url}>
           <strong>{title}</strong>
           <span>{desc}</span>
           <small>{stack}</small>
           <ArrowUpRight className="arrow" />
-        </a>
+        </Link>
       ))}
       {!visible.length && (
         <p role="status">

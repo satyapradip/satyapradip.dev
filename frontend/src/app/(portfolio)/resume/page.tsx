@@ -7,7 +7,8 @@ import {
   Qualifications,
   ResumeLinks,
 } from "@/components/signal/Profile";
-import { studies } from "@/components/signal/content";
+import { published } from "@/lib/portfolio";
+export const dynamic = "force-dynamic";
 import { personalData as me } from "@/constants/personal";
 import { pageMeta } from "@/lib/site";
 
@@ -16,41 +17,58 @@ export const metadata = pageMeta(
   "/resume",
   "My work at The Corporate Pot, projects, education and certifications.",
 );
-export default function Resume() {
+export default async function Resume() {
+  const [[profile], projects, skills, education, certifications, experience] =
+    await Promise.all([
+      published("profile"),
+      published("projects"),
+      published("skills"),
+      published("education"),
+      published("certifications"),
+      published("experience"),
+    ]);
   return (
     <>
       <div className="mast">
         <Title>Résumé</Title>
-        <ResumeLinks />
+        <ResumeLinks url={profile.resumeUrl} />
       </div>
       <div className="identity">
-        <strong>{me.name}</strong>
-        <span>{me.role}</span>
+        <strong>{profile.name}</strong>
+        <span>{profile.role}</span>
         <span>Kolkata, India</span>
         <a className="line" href={"mailto:" + me.contact.email}>
           {me.contact.email}
         </a>
       </div>
-      <Block title="Experience" id="experience">
-        <Experience />
-      </Block>
-      <Block title="Projects">
-        {studies.map((p) => (
-          <Link key={p.id} className="record" href={"/work/" + p.id}>
-            <strong>{p.name}</strong>
-            <span>
-              {p.field}
-              <br />
-              <small>{p.date}</small>
-            </span>
-            <ArrowUpRight className="arrow" />
-          </Link>
-        ))}
-      </Block>
-      <Block title="Technical skills">
-        <Skills />
-      </Block>
-      <Qualifications />
+      {!!experience.length && (
+        <Block title="Experience" id="experience">
+          <Experience items={experience} />
+        </Block>
+      )}
+      {projects.some((p) => p.featured) && (
+        <Block title="Projects">
+          {projects
+            .filter((p) => p.featured)
+            .map((p) => (
+              <Link key={p.id} className="record" href={"/work/" + p.id}>
+                <strong>{p.title}</strong>
+                <span>
+                  {p.subtitle}
+                  <br />
+                  <small>{p.date}</small>
+                </span>
+                <ArrowUpRight className="arrow" />
+              </Link>
+            ))}
+        </Block>
+      )}
+      {!!skills.length && (
+        <Block title="Technical skills">
+          <Skills items={skills} />
+        </Block>
+      )}
+      <Qualifications education={education} certifications={certifications} />
       <Connect />
     </>
   );

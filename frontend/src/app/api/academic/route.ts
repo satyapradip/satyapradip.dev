@@ -1,26 +1,12 @@
-import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { publishedEducation, publishedCertifications } from "@/lib/published";
-import { educationList } from "@/constants/education";
-import { certificationsData } from "@/constants/certifications";
-
+import { published } from "@/lib/portfolio";
 export const dynamic = "force-dynamic";
-
 export async function GET() {
-  const [education, certs] = await Promise.all([
-    prisma.education.findMany().catch(() => []),
-    prisma.certification.findMany().catch(() => []),
+  const [education, certifications] = await Promise.all([
+    published("education"),
+    published("certifications"),
   ]);
-  return NextResponse.json(
-    {
-      success: true,
-      education: education.length
-        ? publishedEducation(education)
-        : educationList,
-      certifications: certs.length
-        ? publishedCertifications(certs)
-        : certificationsData,
-    },
+  return Response.json(
+    { success: true, education, certifications },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

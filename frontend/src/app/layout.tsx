@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { montserrat, workSans } from "@/lib/fonts";
 import Providers from "@/components/providers/Providers";
 import { JsonLd } from "@/components/seo/JsonLd";
 import "./globals.css";
@@ -78,10 +77,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${montserrat.variable} ${workSans.variable} h-full antialiased`}
-    >
+    <html lang="en" className="h-full antialiased">
       <head>
         <JsonLd />
       </head>

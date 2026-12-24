@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ArrowRight, FileText } from "lucide-react";
+import Image from "next/image";
 import { personalData } from "@/constants/personal";
 
 interface ProfileData {
@@ -94,7 +95,7 @@ export function Hero() {
           {/* Main Avatar Container */}
           <div className="w-64 h-64 md:w-88 md:h-88 lg:w-96 lg:h-96 rounded-full brutalist-border overflow-hidden bg-surface relative z-10 p-2 shadow-md">
             {profile?.photoUrl ? (
-              <img
+              <Image width={384} height={384} unoptimized
                 src={profile.photoUrl}
                 alt={profile.name || "Satyapradip Das"}
                 className="w-full h-full rounded-full object-cover border-2 border-on-surface"

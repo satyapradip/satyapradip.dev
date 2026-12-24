@@ -2,29 +2,12 @@
 
 import Link from "next/link";
 import { personalData as me } from "@/constants/personal";
-import { educationList } from "@/constants/education";
-import { experienceData } from "@/constants/experience";
-import { certificationsData } from "@/constants/certifications";
-import { skillsData } from "@/constants/skills";
+import type { Entry } from "@/lib/sections";
+import { imageSource } from "@/lib/media";
 import { Block, Row, External, Wave } from "./shared";
 import { Portrait } from "./Motion";
 import Image from "next/image";
-import { useContent } from "./useContent";
-
-type Profile = {
-  profile: {
-    name: string;
-    role: string;
-    bio: string;
-    resumeUrl: string;
-    photoUrl: string;
-  };
-};
-function useProfile() {
-  return useContent<Profile>("profile")?.profile;
-}
-export function HeroText() {
-  const profile = useProfile();
+export function HeroText({ profile }: { profile: Entry<"profile"> }) {
   const [first, ...rest] = (profile?.name || me.name).trim().split(/\s+/);
   return (
     <div className="heroText">
@@ -46,19 +29,18 @@ export function HeroText() {
     </div>
   );
 }
-export function Bio() {
-  const profile = useProfile();
-  return <p>{profile?.bio || me.bio}</p>;
-}
-export function AboutPhoto() {
-  const photo = useProfile()?.photoUrl;
-  const replacement =
-    photo?.startsWith("https://res.cloudinary.com/") ||
-    photo?.startsWith("/uploads/");
+export function AboutPhoto({ photo }: { photo: string }) {
+  const replacement = photo && photo !== "/signal/satyapradip.jpeg";
   return (
     <div className="profile">
       {photo && replacement ? (
-        <Image src={photo} alt={me.name} width={1122} height={1402} />
+        <Image
+          src={imageSource(photo)}
+          unoptimized
+          alt={me.name}
+          width={1122}
+          height={1402}
+        />
       ) : (
         <Portrait about />
       )}
@@ -66,8 +48,7 @@ export function AboutPhoto() {
     </div>
   );
 }
-export function ResumeLinks() {
-  const url = useProfile()?.resumeUrl;
+export function ResumeLinks({ url }: { url: string }) {
   return (
     <div className="actions">
       {url?.startsWith("https://") ? (
@@ -75,11 +56,7 @@ export function ResumeLinks() {
           Open résumé
         </External>
       ) : (
-        <a
-          className="btn"
-          href={me.contact.resumeUrl}
-          download="Satyapradip-Das.pdf"
-        >
+        <a className="btn" href={url} download="Satyapradip-Das.pdf">
           Download PDF
         </a>
       )}
@@ -89,20 +66,19 @@ export function ResumeLinks() {
     </div>
   );
 }
-export function Skills() {
-  const data = useContent<{ skillCategories: typeof skillsData }>("skills");
-  return (data?.skillCategories || skillsData).map((cat) => (
-    <Row key={cat.title} title={cat.title}>
+export function Skills({ items }: { items: Entry<"skills">[] }) {
+  return items.map((cat) => (
+    <Row key={cat.id} title={cat.title}>
       <p>{cat.skills.join(", ")}</p>
     </Row>
   ));
 }
-export function Experience() {
-  const data = useContent<{ experiences: typeof experienceData }>("experience");
-  return (data?.experiences || experienceData).map((exp) => (
+export function Experience({ items }: { items: Entry<"experience">[] }) {
+  return items.map((exp) => (
     <Row key={exp.id} title={exp.company}>
       <p>
-        {exp.role}, {exp.location}
+        {exp.role}
+        {exp.location && ", " + exp.location}
         <br />
         {exp.year}
       </p>
@@ -111,45 +87,52 @@ export function Experience() {
           <li key={line}>{line}</li>
         ))}
       </ul>
+      {!!exp.techStack.length && <p>{exp.techStack.join(", ")}</p>}
       {exp.caseStudyUrl?.startsWith("https://") && (
         <External href={exp.caseStudyUrl}>Case study</External>
       )}
     </Row>
   ));
 }
-export function Qualifications() {
-  const data = useContent<{
-    education: typeof educationList;
-    certifications: typeof certificationsData;
-  }>("academic");
+export function Qualifications({
+  education,
+  certifications,
+}: {
+  education: Entry<"education">[];
+  certifications: Entry<"certifications">[];
+}) {
   return (
     <>
-      <Block title="Education" id="education">
-        {(data?.education || educationList).map((e) => (
-          <Row key={e.institution + e.degree} title={e.institution}>
-            <p>
-              {e.degree}
-              <br />
-              {e.period}
-              <br />
-              {e.cgpa}
-            </p>
-            {e.highlights?.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-          </Row>
-        ))}
-      </Block>
-      <Block title="Certifications">
-        {(data?.certifications || certificationsData).map((c) => (
-          <Row key={c.id} title={c.title}>
-            {c.issuer && <p>{c.issuer}</p>}
-            {c.credentialUrl?.startsWith("https://") && (
-              <External href={c.credentialUrl}>View credential</External>
-            )}
-          </Row>
-        ))}
-      </Block>
+      {!!education.length && (
+        <Block title="Education" id="education">
+          {education.map((e) => (
+            <Row key={e.id} title={e.institution}>
+              <p>
+                {e.degree}
+                <br />
+                {e.period}
+                <br />
+                {e.cgpa}
+              </p>
+              {e.highlights?.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </Row>
+          ))}
+        </Block>
+      )}
+      {!!certifications.length && (
+        <Block title="Certifications">
+          {certifications.map((c) => (
+            <Row key={c.id} title={c.title}>
+              {c.issuer && <p>{c.issuer}</p>}
+              {c.credentialUrl?.startsWith("https://") && (
+                <External href={c.credentialUrl}>View certificate</External>
+              )}
+            </Row>
+          ))}
+        </Block>
+      )}
     </>
   );
 }

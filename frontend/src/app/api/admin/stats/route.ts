@@ -1,51 +1,35 @@
-import { NextResponse } from "next/server";
+import { snapshot } from "@/lib/portfolio";
+import { requireOwner, problem } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
-import { projectsData } from "@/constants/projects";
-import { skillsData } from "@/constants/skills";
-import { experienceData } from "@/constants/experience";
-import { educationData } from "@/constants/education";
-import { certificationsData } from "@/constants/certifications";
-
 export async function GET() {
+  const denied = await requireOwner();
+  if (denied) return denied;
   try {
-    const [projectCount, skillCount, expCount, eduCount, certCount] = await Promise.all([
-      prisma.project.count().catch(() => 0),
-      prisma.skillCategory.count().catch(() => 0),
-      prisma.experience.count().catch(() => 0),
-      prisma.education.count().catch(() => 0),
-      prisma.certification.count().catch(() => 0),
-    ]);
-
-    const totalProjects = projectCount > 0 ? projectCount : projectsData.length;
-    const totalSkills = skillCount > 0 ? skillCount : skillsData.reduce((acc, cat) => acc + cat.skills.length, 0);
-    const totalExperience = expCount > 0 ? expCount : experienceData.length;
-    const totalAcademic = (eduCount > 0 ? eduCount : 1) + (certCount > 0 ? certCount : certificationsData.length);
-
-    return NextResponse.json({
-      success: true,
-      stats: {
-        totalProjects,
-        totalSkills,
-        totalExperience,
-        totalAcademic,
-        systemStatus: "Operational",
-        dbConnected: true,
-      },
-    });
-  } catch (error) {
-    return NextResponse.json(
+    const [projects, skills, education, certs, experience, unread] =
+      await Promise.all([
+        snapshot("projects"),
+        snapshot("skills"),
+        snapshot("education"),
+        snapshot("certifications"),
+        snapshot("experience"),
+        prisma.message.count({ where: { read: false } }),
+      ]);
+    return Response.json(
       {
-        success: false,
+        success: true,
         stats: {
-          totalProjects: projectsData.length,
-          totalSkills: skillsData.reduce((acc, cat) => acc + cat.skills.length, 0),
-          totalExperience: experienceData.length,
-          totalAcademic: 1 + certificationsData.length,
-          systemStatus: "Fallback Mode",
-          dbConnected: false,
+          projects: projects.items.length,
+          featured: projects.items.filter((p) => p.featured).length,
+          skills: skills.items.reduce((n, s) => n + s.skills.length, 0),
+          education: education.items.length,
+          certifications: certs.items.length,
+          experience: experience.items.length,
+          messages: unread,
         },
       },
-      { status: 500 }
+      { headers: { "Cache-Control": "private, no-store" } },
     );
+  } catch {
+    return problem("Could not connect to the portfolio database.", 503);
   }
 }

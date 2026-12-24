@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Trophy, Star, Target, Sparkles } from "lucide-react";
+import { Trophy, Sparkles } from "lucide-react";
 import { achievementsData } from "@/constants/achievements";
 import { SectionHeading } from "@/components/shared/SectionHeading";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";

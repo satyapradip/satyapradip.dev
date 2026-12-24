@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
-import { studies } from "@/components/signal/content";
+import { published } from "@/lib/portfolio";
 import { siteUrl } from "@/lib/site";
-
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     "/",
     "/work",
     "/about",
     "/resume",
     "/contact",
-    ...studies.map((p) => "/work/" + p.id),
+    ...(await published("projects")).map((p) => "/work/" + p.id),
   ].map((path) => ({ url: siteUrl + path }));
 }

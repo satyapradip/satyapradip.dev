@@ -15,7 +15,6 @@ import {
   Layers,
   Globe,
   Shield,
-  Sparkles,
   Bot,
 } from "lucide-react";
 import { skillsData } from "@/constants/skills";

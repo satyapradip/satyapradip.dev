@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { setTimeout as wait } from "node:timers/promises";
 import { createServer } from "node:net";
 const preview = process.argv.includes("--preview");
+const productionOrigin = process.argv.includes("--production-origin");
 const host = "127.0.0.1";
 const listener = createServer().listen(preview ? 48352 : 0, host);
 await once(listener, "listening");
@@ -25,6 +26,7 @@ const app = spawn(
     stdio: "inherit",
     env: {
       ...process.env,
+      VERCEL_ENV: productionOrigin ? "production" : "development",
       NEXTAUTH_URL: base,
       NEXTAUTH_SECRET: randomUUID(),
       ADMIN_EMAIL: email,
@@ -47,6 +49,18 @@ async function test() {
     401,
   );
   const csrf = await request("/api/auth/csrf");
+  if (productionOrigin) {
+    const providers = await (await request("/api/auth/providers")).json();
+    assert.equal(
+      new URL(providers.credentials.callbackUrl).origin,
+      "https://satyapradip-dev.vercel.app",
+    );
+    assert.ok(
+      csrf.headers
+        .getSetCookie()
+        .some((c) => c.startsWith("__Host-next-auth.csrf-token=")),
+    );
+  }
   const cookie = (r) =>
     r.headers
       .getSetCookie()
@@ -76,6 +90,7 @@ async function test() {
       body: JSON.stringify(body),
     });
   assert.equal((await admin("stats")).status, 200);
+  assert.equal((await request("/admin/dashboard", { headers })).status, 200);
   assert.equal(
     (await admin("projects", {}, "https://example.org")).status,
     403,

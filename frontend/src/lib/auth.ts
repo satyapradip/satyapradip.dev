@@ -1,6 +1,16 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { timingSafeEqual } from "node:crypto";
+import { siteUrl } from "./site";
+
+// A development URL was carried over to the production project. NextAuth v4
+// reads NEXTAUTH_URL at request time for its callback origin and cookie policy.
+if (
+  process.env.VERCEL_ENV === "production" &&
+  !process.env.NEXTAUTH_URL?.startsWith("https://")
+) {
+  process.env.NEXTAUTH_URL = siteUrl;
+}
 
 function configured(value?: string) {
   return (value ?? "").trim().replace(/^(['"])(.*)\1$/, "$2");
